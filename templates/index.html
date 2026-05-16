@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>ReMech</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+      window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+        function toggleAccordion(id) {
+    const content = document.getElementById(id);
+    const arrow = document.getElementById(id.replace('-content', '-arrow'));
+
+    if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        arrow.innerHTML = '▲';
+    } else {
+        content.classList.add('hidden');
+        arrow.innerHTML = '▼';
+    }
+}
+    </script>
+
+    <style>
+        :root {
+    --accent: #2980c9;
+    --bg: #1a1a1a;
+    --panel: #252525;
+    --text: #e0e0e0;
+
+
+    --color-matanal: #e74c3c;
+    --color-diskretna: #f1c40f;
+    --color-finanal: #1abc9c;
+
+
+    --color-la: #5eb5f7;
+}
+
+
+.subject-link.link-la:hover {
+    color: var(--color-la) !important;
+    text-shadow: 0 0 15px rgba(94, 181, 247, 0.4);
+    font-weight: 600;
+}
+
+
+.subject-link.link-finanal:hover {
+    color: var(--color-finanal) !important;
+    text-shadow: 0 0 15px rgba(26, 188, 156, 0.5);
+}
+
+.subject-link.link-la:hover {
+    color: var(--color-la) !important;
+    text-shadow: 0 0 15px rgba(135, 206, 235, 0.5);
+}
+
+
+.subject-link.link-finanal:hover {
+    color: var(--color-finanal) !important;
+    text-shadow: 0 0 12px rgba(39, 174, 96, 0.5);
+    font-weight: 600;
+}
+
+
+
+body.matanal { --accent: var(--color-matanal); }
+body.diskretna { --accent: var(--color-diskretna); }
+body.finanal { --accent: var(--color-finanal); }
+body.la { --accent: var(--color-la); }
+
+
+.subject-link.link-matanal:hover { color: var(--color-matanal) !important; opacity: 1; text-shadow: 0 0 8px var(--color-matanal); }
+.subject-link.link-diskretna:hover { color: var(--color-diskretna) !important; opacity: 1; text-shadow: 0 0 8px var(--color-diskretna); }
+.subject-link.link-finanal:hover { color: var(--color-finanal) !important; opacity: 1; text-shadow: 0 0 8px var(--color-finanal); }
+.subject-link.link-la:hover { color: var(--color-la) !important; opacity: 1; text-shadow: 0 0 8px var(--color-la); }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+
+        .sidebar {
+            width: 260px; background: var(--panel); border-right: 1px solid #333;
+            display: flex; flex-direction: column; padding: 25px; z-index: 100;
+        }
+        .logo-area { display: flex; align-items: center; margin-bottom: 40px; cursor: pointer; }
+        .logo { font-size: 28px; font-weight: bold; color: var(--accent); transition: 0.5s; }
+        .logo-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; margin-left: 8px; }
+
+        .menu p { font-size: 12px; opacity: 0.4; letter-spacing: 1px; }
+        .subject-link { padding: 12px 0; border-bottom: 1px solid #333; cursor: pointer; transition: 0.3s; opacity: 0.6; }
+        .subject-link:hover { color: var(--accent); opacity: 1; padding-left: 5px; }
+
+        .user-sidebar-trigger { margin-top: auto; padding-top: 20px; border-top: 1px solid #444; display: flex; align-items: center; cursor: pointer; transition: 0.3s; }
+        .user-sidebar-trigger:hover { opacity: 0.8; }
+        .avatar-circle { width: 35px; height: 35px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; }
+
+
+        .main-container { flex: 1; display: flex; flex-direction: column; position: relative; }
+        .results-area { flex: 1; overflow-y: auto; padding: 60px; padding-bottom: 150px; }
+
+        .settings-btn {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    font-size: 24px;
+    opacity: 0.3;
+    cursor: pointer;
+    transition: all 0.5s ease;
+    z-index: 100;
+    display: inline-block;
+}
+
+
+.settings-btn:hover {
+    opacity: 1;
+    color: var(--accent);
+    transform: rotate(90deg);
+}
+
+
+.settings-btn.active {
+    opacity: 1;
+    color: var(--accent);
+    transform: rotate(45deg);
+
+}
+
+
+.btn-small {
+    background: #444;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-small:hover {
+    background: var(--accent);
+}
+
+
+.btn-logout {
+    background: #444;
+    color: #e74c3c;
+}
+
+.btn-logout:hover {
+    background: #e74c3c !important;
+    color: white !important;
+}
+
+
+.group-content {
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.hidden {
+    display: none !important;
+}
+
+
+
+        .content-view { animation: fadeIn 0.5s ease forwards; }
+        .hidden { display: none !important; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+
+        .profile-layout { display: flex; background: #222; border: 1px solid #444; border-radius: 15px; max-width: 900px; margin: 0 auto; min-height: 480px; overflow: hidden; }
+        .profile-info-side { flex: 1; padding: 40px; border-right: 1px solid #333; }
+        .profile-history-side { flex: 1; padding: 40px; background: rgba(255,255,255,0.02); }
+        .info-item { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #333; }
+        .info-item label { opacity: 0.5; font-size: 12px; text-transform: uppercase; }
+        .info-item span { color: var(--accent); font-weight: bold; }
+        .query-item { background: #2a2a2a; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-size: 14px; cursor: pointer; transition: 0.2s; }
+        .query-item:hover { background: #333; transform: translateX(5px); }
+
+
+        .settings-window { max-width: 700px; margin: 0 auto; }
+        .settings-title { font-size: 32px; color: var(--accent); margin-bottom: 40px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .settings-section { margin-bottom: 30px; }
+        .settings-label { font-size: 13px; text-transform: uppercase; color: var(--accent); margin-bottom: 15px; }
+        .account-box { background: #2a2a2a; padding: 20px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #444; }
+
+
+        .bottom-search { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, var(--bg) 40%); padding: 40px; transition: 0.3s; }
+        .search-box { background: #2a2a2a; border: 1px solid #444; border-radius: 40px; display: flex; align-items: center; padding: 8px 25px; max-width: 850px; margin: 0 auto; }
+        .search-box input { background: transparent; border: none; color: white; flex: 1; font-size: 18px; outline: none; padding: 10px 0; }
+        .submit-btn { background: #fff; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; transition: 0.3s; margin-left: 10px; }
+        .submit-btn:hover { background: var(--accent); color: #fff; }
+    </style>
+</head>
+<body class="{{ subject }}">
+
+    <nav class="sidebar">
+        <div class="logo-area" onclick="switchView('search')">
+            <div class="logo">ReMech</div>
+            <div class="logo-dot"></div>
+        </div>
+        <div class="menu">
+    <p>ПРЕДМЕТИ, I КУРС:</p>
+    <div class="subject-link link-matanal" onclick="setSubject('matanal')">Матаналіз</div>
+    <div class="subject-link link-diskretna" onclick="setSubject('diskretna')">Дискретна</div>
+    <div class="subject-link link-finanal" onclick="setSubject('finanal')">Фінан. аналіз</div>
+    <div class="subject-link link-la" onclick="setSubject('la')">Лінійна алгебра</div>
+</div>
+
+        <div class="user-sidebar-trigger" onclick="switchView('profile')">
+            <div class="avatar-circle">👤</div>
+            <div class="user-data">
+    <div style="font-size: 14px; font-weight: bold;">
+        {{ user.name if user else "Гість" }}
+    </div>
+    <div style="font-size: 11px; opacity: 0.5;">
+        {{ user.faculty if user else "Вхід не виконано" }}, {{ user.course if user else "" }} курс
+    </div>
+</div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div id="settings-icon" class="settings-btn" onclick="switchView('settings')">⚙️</div>
+
+        <div class="results-area">
+            <div id="view-search" class="content-view">
+
+            {% if not result %}
+                <div style="text-align: center; margin-top: 150px; opacity: 0.15;">
+                    <h1 style="font-size: 70px; margin: 0;">ReMech</h1>
+                    <p style="font-size: 20px;">Чекаю на твоє запитання...</p>
+                </div>
+            {% else %}
+
+
+                <div id="results-container" style="margin-top: 20px; min-height: 200px;">
+                    {% if result.found %}
+                        <div class="result-card" style="animation: slideUp 0.4s ease-out;">
+                            {% if result.title and result.title != "" %}
+    <h2 style="color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 20px;">
+        {{ result.title }}
+    </h2>
+{% endif %}
+                           {% for section in result.sections %}
+                {% if section.header == 'TOPIC_TITLE' %}
+                    <div style="margin-bottom: 25px; margin-top: {{ '0px' if loop.first else '80px' }}; {% if not loop.first %}border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 30px;{% endif %}">
+                        <h2 style="color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin: 0; font-size: 1.4em; text-transform: uppercase; letter-spacing: 1px;">
+                            {{ section.content | safe }}
+                        </h2>
+                    </div>
+                {% else %}
+        <div style="margin-bottom: 25px;">
+            <div style="color: var(--accent); font-weight: bold; font-size: 0.8em; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">
+                {{ section.header }}
+            </div>
+            <div style="background: rgba(255,255,255,0.03); padding: 18px; border-radius: 12px; border-left: 4px solid var(--accent); line-height: 1.7; font-size: 1.05em;">
+                {{ section.content | safe }}
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+                        </div>
+                    {% else %}
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; text-align: center; background: rgba(231, 76, 60, 0.05); border: 1px dashed rgba(231, 76, 60, 0.3); border-radius: 20px; animation: shake 0.5s ease-in-out;">
+                            <div style="font-size: 64px; margin-bottom: 20px;">😵‍💫</div>
+                            <h3 style="color: #e74c3c; margin-bottom: 10px; font-size: 1.5em;">Запит не розпізнано</h3>
+                            <p style="opacity: 0.7; max-width: 400px; line-height: 1.5;">
+                                Здається, в базі ReMech поки немає інформації за вашим запитом. Спробуйте використати ключові слова або перевірте вкладку <b>Subjects</b>.
+                            </p>
+                            <button onclick="document.querySelector('input[name=query]').focus()" style="margin-top: 25px; background: none; border: 1px solid #e74c3c; color: #e74c3c; padding: 10px 20px; border-radius: 30px; cursor: pointer; transition: 0.3s;">
+                                Спробувати ще раз
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+        </div>
+
+<style>
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+</style>
+
+<style>
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+</style>
+
+            <div id="view-profile" class="content-view hidden">
+    {% if not user %}
+    <div style="max-width: 400px; margin: 50px auto; background: #222; padding: 30px; border-radius: 15px; border: 1px solid #444;">
+        <h2 style="color: var(--accent); margin-top: 0;">Вхід до ReMech</h2>
+
+        <div id="auth-error" style="display: none; padding: 10px; margin-bottom: 15px; border-radius: 8px; font-size: 14px; background: rgba(231, 76, 60, 0.1); border: 1px solid #e74c3c; color: #e74c3c; text-align: center;"></div>
+
+        <form id="auth-form" onsubmit="event.preventDefault();">
+            <input type="email" id="auth-email" placeholder="Email" required
+                   style="width: 100%; padding: 12px; margin-bottom: 15px; background: #333; border: 1px solid #555; color: white; border-radius: 8px; box-sizing: border-box;">
+
+            <div style="position: relative; margin-bottom: 20px;">
+    <style>
+
+        #auth-password::-ms-reveal,
+        #auth-password::-ms-clear { display: none; }
+
+
+        .eye-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.7;
+            transition: 0.2s;
+            user-select: none;
+        }
+        .eye-icon:hover { opacity: 1; }
+
+
+        .eye-icon.slashed::after {
+            content: "";
+            position: absolute;
+            width: 2px;
+            height: 24px;
+            background: black;
+            transform: rotate(45deg);
+        }
+    </style>
+
+    <input type="password" id="auth-password" placeholder="Пароль" required
+           style="width: 100%; padding: 12px; background: #333; border: 1px solid #555; color: white; border-radius: 8px; box-sizing: border-box; padding-right: 45px;">
+
+    <div onclick="togglePassword()" id="toggle-eye" class="eye-icon slashed">
+        <span style="font-size: 20px; color: black; font-weight: bold;">👁</span>
+    </div>
+</div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="button" onclick="submitAuth('login')" class="btn-small" style="flex: 1;">Увійти</button>
+                <button type="button" onclick="submitAuth('register')" class="btn-small" style="flex: 1; background: var(--accent);">Реєстрація</button>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <div class="profile-layout">
+    <div class="profile-info-side">
+        <h2 style="margin-top:0">My profile</h2>
+
+        <div class="info-item" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+    <label style="opacity: 0.6; font-size: 0.9em; text-transform: uppercase;">Name:</label>
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <button id="save-name-btn" onclick="saveName()"
+                style="display: none; background: var(--accent); color: white; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8em; font-weight: bold;">
+            Зберегти
+        </button>
+
+        <input type="text" id="user-name-input"
+               value="{{ user.name }}"
+               data-initial="{{ user.name }}"
+               oninput="checkNameChange()"
+               onkeydown="if(event.key === 'Enter') saveName()"
+               onblur="restoreNameIfEmpty()"
+               readonly
+               style="background: transparent; border: none; color: var(--accent); text-align: right; font-size: 1.1em; font-weight: bold; outline: none; width: 180px; padding: 0; cursor: default;">
+
+        <span id="edit-trigger" onclick="enableEdit()"
+              style="cursor: pointer; color: white; opacity: 0.9; font-size: 1.2em; transition: 0.2s;"
+              title="Змінити ім'я">✎</span>
+    </div>
+</div>
+
+<style>
+
+    #user-name-input:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 4px;
+    }
+
+    #user-name-input:focus {
+        border-bottom: 1px solid var(--accent);
+    }
+
+
+
+
+
+</style>
+
+        <div class="info-item"><label>Email:</label><span>{{ user.email }}</span></div>
+
+        <div class="info-item"><label>Факультет:</label><span>{{ user.faculty if user.faculty else 'Мех-Мат' }}</span></div>
+    </div>
+
+    <div class="profile-history-side">
+        <h3 style="margin-top:0">Історія запитів 🕒</h3>
+        {% if history %}
+            {% for item in history %}
+                <div class="query-item" onclick="document.querySelector('input[name=query]').value='{{ item }}'; document.querySelector('form').submit();">
+                    {{ item }}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="opacity: 0.3;">Історія порожня</p>
+        {% endif %}
+    </div>
+</div>
+    {% endif %}
+</div>
+
+            <div id="view-settings" class="content-view hidden">
+                <div class="settings-window">
+                    <div class="settings-title">Settings <span style="font-size: 14px; opacity: 0.3;">v 2.2</span></div>
+
+                    <div class="settings-section">
+                        <div class="settings-label">Account</div>
+                        <div class="account-box">
+                            <span style="font-size: 15px;">{{ user.email if user else "guest@mechmat.edu" }}</span>
+                            <div style="display: flex; gap: 10px;">
+                                <button onclick="location.href='/logout'" class="btn-small btn-logout">log out</button>
+                            </div>
+                        </div>
+                    </div>
+
+                   <div class="settings-section">
+    <div class="settings-label" onclick="toggleAccordion('subjects-content')" style="cursor: pointer;">
+        Subjects <span id="subjects-arrow" style="font-size: 10px; margin-left: 5px;">▼</span>
+    </div>
+    <div id="subjects-content" class="group-content hidden" style="margin-top: 10px;">
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid #444; border-radius: 12px; padding: 10px 20px;">
+
+        {% set sub_configs = [
+            ('matanal', 'Матаналіз', 'var(--accent-matanal)'),
+            ('diskretna', 'Дискретна', 'var(--accent-diskretna)'),
+            ('finanal', 'Фінан. аналіз', 'var(--accent-finanal)'),
+            ('la', 'Лінійна алгебра', 'var(--accent-la)')
+        ] %}
+
+
+            <div class="subject-item">
+                <div class="subject-link link-matanal" onclick="toggleTopicList('matanal')">Матаналіз</div>
+                <div id="list-matanal" class="topics-dropdown hidden"></div>
+            </div>
+
+            <div class="subject-item">
+                <div class="subject-link link-diskretna" onclick="toggleTopicList('diskretna')">Дискретна</div>
+                <div id="list-diskretna" class="topics-dropdown hidden"></div>
+            </div>
+
+            <div class="subject-item">
+                <div class="subject-link link-finanal" onclick="toggleTopicList('finanal')">Фінан. аналіз</div>
+                <div id="list-finanal" class="topics-dropdown hidden"></div>
+            </div>
+
+            <div class="subject-item">
+                <div class="subject-link link-la" onclick="toggleTopicList('la')" style="border-bottom: none;">Лінійна алгебра</div>
+                <div id="list-la" class="topics-dropdown hidden"></div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .topics-dropdown {
+        padding: 5px 0 10px 15px;
+        border-left: 1px solid var(--accent);
+        margin-left: 5px;
+        animation: fadeIn 0.3s ease;
+    }
+    .topic-clickable {
+        font-size: 13px;
+        opacity: 0.5;
+        padding: 4px 0;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+</style>
+
+                    <div class="settings-section">
+                        <div class="settings-label" onclick="toggleAccordion('about-content')" style="cursor: pointer;">
+                            About ReMech <span id="about-arrow" style="font-size: 10px; margin-left: 5px;">▼</span>
+                        </div>
+                        <div id="about-content" class="group-content hidden" style="margin-top: 10px;">
+                            <div style="padding: 20px; background: rgba(255,255,255,0.02); border-left: 2px solid var(--accent); border-radius: 4px; font-size: 15px; line-height: 1.6;">
+                                ReMech — твоя інтелектуальна шпаргалка для мехмату. Створено для швидкого пошуку теорем, означень та прикладів.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> <div id="search-bar-container" class="bottom-search">
+            <form method="POST" action="/" class="search-box">
+                <span style="color: var(--accent); margin-right: 15px;">►</span>
+                <input type="text" name="query" placeholder="enter your question..." required autocomplete="off">
+                <button type="submit" class="submit-btn">↑</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function switchView(viewName) {
+            const views = {
+                search: document.getElementById('view-search'),
+                profile: document.getElementById('view-profile'),
+                settings: document.getElementById('view-settings')
+            };
+            const searchBar = document.getElementById('search-bar-container');
+            const icon = document.getElementById('settings-icon');
+
+
+            let isAlreadyOpen = !views[viewName].classList.contains('hidden');
+            if (isAlreadyOpen && viewName !== 'search') {
+                viewName = 'search';
+            }
+
+
+            Object.values(views).forEach(v => v.classList.add('hidden'));
+            searchBar.classList.add('hidden');
+            icon.classList.remove('active');
+
+
+            views[viewName].classList.remove('hidden');
+            if (viewName === 'search') {
+                searchBar.classList.remove('hidden');
+            } else if (viewName === 'settings') {
+                icon.classList.add('active');
+            }
+        }
+
+        async function submitAuth(actionType) {
+    const email = document.getElementById('auth-email').value;
+    const password = document.getElementById('auth-password').value;
+    const errorDiv = document.getElementById('auth-error');
+
+
+    errorDiv.style.display = 'none';
+
+    try {
+        const response = await fetch('/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: email,
+                password: password,
+                action: actionType
+            })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+
+            window.location.reload();
+        } else {
+
+            errorDiv.innerText = result.message || "Сталася помилка";
+            errorDiv.style.display = 'block';
+        }
+    } catch (e) {
+        errorDiv.innerText = "Помилка з'єднання з сервером";
+        errorDiv.style.display = 'block';
+    }
+}
+
+
+function togglePassword() {
+    const passInput = document.getElementById('auth-password');
+    const eyeContainer = document.getElementById('toggle-eye');
+
+    if (passInput.type === 'password') {
+        passInput.type = 'text';
+
+        eyeContainer.classList.remove('slashed');
+    } else {
+        passInput.type = 'password';
+
+        eyeContainer.classList.add('slashed');
+    }
+}
+
+
+async function submitAuth(actionType) {
+    const email = document.getElementById('auth-email').value;
+    const password = document.getElementById('auth-password').value;
+    const errorDiv = document.getElementById('auth-error');
+
+    if (!email || !password) {
+        errorDiv.innerText = "Будь ласка, заповніть усі поля";
+        errorDiv.style.display = 'block';
+        return;
+    }
+
+    errorDiv.style.display = 'none';
+
+    try {
+        const response = await fetch('/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: email,
+                password: password,
+                action: actionType
+            })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+
+            window.location.reload();
+        } else {
+
+            errorDiv.innerText = result.message || "Помилка авторизації";
+            errorDiv.style.display = 'block';
+        }
+    } catch (e) {
+        errorDiv.innerText = "Помилка з'єднання з сервером";
+        errorDiv.style.display = 'block';
+    }
+}
+
+
+function adjustInputWidth(input) {
+    input.style.width = input.value.length + "ch";
+}
+
+
+function enableEdit() {
+    const input = document.getElementById('user-name-input');
+    input.removeAttribute('readonly');
+    input.style.cursor = 'text';
+    input.focus();
+
+    const val = input.value;
+    input.value = '';
+    input.value = val;
+}
+
+function enableEdit() {
+    const input = document.getElementById('user-name-input');
+    input.removeAttribute('readonly');
+    input.style.cursor = 'text';
+    input.focus();
+
+    input.setSelectionRange(0, input.value.length);
+}
+
+
+function restoreNameIfEmpty() {
+    const input = document.getElementById('user-name-input');
+    const btn = document.getElementById('save-name-btn');
+    const icon = document.getElementById('edit-trigger');
+    const initial = input.getAttribute('data-initial');
+
+
+    setTimeout(() => {
+
+        if (input.value.trim() === "" || btn.style.display === "block") {
+            input.value = initial;
+            input.setAttribute('readonly', true);
+            input.style.cursor = 'default';
+            btn.style.display = "none";
+            icon.style.display = "inline-block";
+        }
+    }, 200);
+}
+
+function checkNameChange() {
+    const input = document.getElementById('user-name-input');
+    const btn = document.getElementById('save-name-btn');
+    const icon = document.getElementById('edit-trigger');
+    const initialValue = input.getAttribute('data-initial');
+    const currentValue = input.value.trim();
+
+    if (currentValue !== initialValue && currentValue.length > 0) {
+        btn.style.display = "block";
+        icon.style.display = "none";
+    } else {
+        btn.style.display = "none";
+        icon.style.display = "inline-block";
+    }
+}
+
+async function saveName() {
+    const input = document.getElementById('user-name-input');
+    const newName = input.value.trim();
+
+    if (!newName) return;
+
+    try {
+        const response = await fetch('/update_profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: newName })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+
+            input.setAttribute('data-initial', newName);
+            input.setAttribute('readonly', true);
+            input.style.cursor = 'default';
+            document.getElementById('save-name-btn').style.display = "none";
+            document.getElementById('edit-trigger').style.display = "inline-block";
+
+
+            const sidebarName = document.querySelector('.user-data div:first-child');
+            if (sidebarName) sidebarName.innerText = newName;
+        }
+    } catch (err) {
+        console.error("Error:", err);
+    }
+}
+
+        function toggleTopics(subjectId) {
+    const container = document.getElementById('topics-' + subjectId);
+    if (container) {
+        container.classList.toggle('hidden');
+    }
+}
+
+function searchTopic(topicName) {
+    const searchInput = document.querySelector('input[name="query"]');
+    if (searchInput) {
+        searchInput.value = topicName;
+        searchInput.closest('form').submit();
+    }
+}
+
+const topicsData = {{ all_topics_json | safe }};
+
+function setSubject(subject) {
+    document.body.className = subject;
+}
+
+function toggleTopicList(subjectKey) {
+    const listDiv = document.getElementById('list-' + subjectKey);
+    if (!listDiv) return;
+
+    if (!listDiv.classList.contains('hidden')) {
+        listDiv.classList.add('hidden');
+        return;
+    }
+    document.querySelectorAll('.topics-dropdown').forEach(d => d.classList.add('hidden'));
+
+    const subjectColors = {
+        'matanal': 'var(--color-matanal)',
+        'diskretna': 'var(--color-diskretna)',
+        'finanal': 'var(--color-finanal)',
+        'la': 'var(--color-la)'
+    };
+
+    const hoverColor = subjectColors[subjectKey] || 'var(--accent)';
+
+    listDiv.innerHTML = '';
+
+    const showAllItem = document.createElement('div');
+    showAllItem.className = 'topic-clickable';
+    showAllItem.innerHTML = '<strong>_Показати все_</strong>';
+
+    showAllItem.style.color = 'rgba(255, 255, 255, 0.8)';
+    showAllItem.style.transition = 'all 0.3s ease';
+    showAllItem.style.cursor = 'pointer';
+    showAllItem.style.padding = '8px 0';
+    showAllItem.style.fontSize = '13px';
+    showAllItem.style.borderBottom = '1px dashed rgba(255,255,255,0.1)';
+    showAllItem.style.marginBottom = '5px';
+
+    showAllItem.onmouseover = () => {
+        showAllItem.style.color = hoverColor;
+        showAllItem.style.paddingLeft = '8px';
+        showAllItem.style.textShadow = `0 0 10px ${hoverColor}`;
+    };
+    showAllItem.onmouseout = () => {
+        showAllItem.style.color = 'rgba(255, 255, 255, 0.8)';
+        showAllItem.style.paddingLeft = '0px';
+        showAllItem.style.textShadow = 'none';
+    };
+
+showAllItem.onclick = (e) => {
+    e.stopPropagation();
+    const searchInput = document.querySelector('input[name="query"]');
+    if (searchInput) {
+        searchInput.value = "ПОКАЗАТИ ВСЕ: " + subjectKey;
+        const form = searchInput.closest('form');
+        if (form) form.submit();
+    }
+};
+
+    listDiv.appendChild(showAllItem);
+
+    const topics = topicsData[subjectKey] || [];
+    topics.forEach(tema => {
+        const item = document.createElement('div');
+        item.className = 'topic-clickable';
+        item.innerText = '• ' + tema;
+
+
+        item.style.color = 'rgba(255, 255, 255, 0.5)';
+        item.style.padding = '4px 0';
+        item.onmouseover = () => { item.style.color = hoverColor; item.style.opacity = '1'; item.style.paddingLeft = '8px'; };
+        item.onmouseout = () => { item.style.color = 'rgba(255, 255, 255, 0.5)'; item.style.paddingLeft = '0px'; };
+        item.onclick = (e) => {
+            e.stopPropagation();
+            const searchInput = document.querySelector('input[name="query"]');
+            if (searchInput) { searchInput.value = tema; searchInput.closest('form').submit(); }
+        };
+        listDiv.appendChild(item);
+    });
+
+    topics.forEach(tema => {
+        const item = document.createElement('div');
+        item.className = 'topic-clickable';
+        item.innerText = '• ' + tema;
+
+
+        item.style.color = 'rgba(255, 255, 255, 0.5)';
+        item.style.transition = 'all 0.3s ease';
+        item.style.cursor = 'pointer';
+        item.style.padding = '4px 0';
+        item.style.fontSize = '13px';
+
+        item.onmouseover = () => {
+            item.style.color = hoverColor;
+            item.style.opacity = '1';
+            item.style.paddingLeft = '8px';
+            item.style.textShadow = `0 0 8px ${hoverColor}`;
+        };
+
+
+        item.onmouseout = () => {
+            item.style.color = 'rgba(255, 255, 255, 0.5)';
+            item.style.paddingLeft = '0px';
+            item.style.textShadow = 'none';
+        };
+
+        item.onclick = (e) => {
+            e.stopPropagation();
+            const searchInput = document.querySelector('input[name="query"]');
+            if (searchInput) {
+                searchInput.value = tema;
+                const form = searchInput.closest('form');
+                if (form) form.submit();
+            }
+        };
+        listDiv.appendChild(item);
+    });
+
+    listDiv.classList.remove('hidden');
+}
+
+window.addEventListener('DOMContentLoaded', (event) => {
+
+    const currentSubject = "{{ subject }}";
+    if (currentSubject && currentSubject !== 'default') {
+        setSubject(currentSubject);
+    }
+});
+</script>
+</body>
+</html>
